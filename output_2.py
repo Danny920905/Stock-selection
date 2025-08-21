@@ -74,10 +74,10 @@ def analyze_stocks():
             last_vol = g["VOL_MA5"].tail(3).values
             cond7 = all(x < y for x, y in zip(last3[:-1], last3[1:]))
         
-        # 條件 8: 相對低點
+        # 條件 8: 尚未起漲
         cond8 = False
         if len(g) >= 30:  
-            cond8 = g.iloc[-1]["收盤價"] < g.iloc[-30]["收盤價"]
+            cond8 =  g.iloc[-30]["收盤價"] * 1.1 > g.iloc[-1]["收盤價"]
 
         # 如果全部條件都成立
         if all([cond1, cond2, cond3, cond4, cond5, cond6, cond7, cond8]):

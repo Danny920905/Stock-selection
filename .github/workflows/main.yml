@@ -23,7 +23,7 @@ jobs:
 
       - name: Run script
         run: |
-          python output_2.py > result.txt
+          python output_2.py > result.docx
 
       - name: Send email
         uses: dawidd6/action-send-mail@v3
@@ -39,4 +39,4 @@ jobs:
             ${{ steps.run-script.outputs }}
           to: danny920905@gmail.com
           from: "Stock Bot <${{ secrets.EMAIL_USER }}>"
-          attachments: result.txt
+          attachments: result.docx

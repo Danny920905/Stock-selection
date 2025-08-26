@@ -2,7 +2,7 @@ name: Run Stock Selection
 
 on:
   schedule:
-    - cron: "0 0 * * *"   # 每天 UTC 0點（台灣早上8點）
+    - cron: "0 22 * * *"   # 每天 UTC 22點（台灣早上6點）
   workflow_dispatch:      # 手動觸發
 
 jobs:

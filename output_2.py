@@ -49,8 +49,8 @@ def analyze_stocks():
         # 條件 2: 收盤價是否高於開盤價 (最近一天)
         cond2 = g.iloc[-1]["收盤價"] > g.iloc[-1]["開盤價"]
 
-        # 條件 3: 成交筆數是否大於200 (最近一天)
-        cond3 = g.iloc[-1]["成交筆數"] > 200
+        # 條件 3: 成交筆數是否大於3000 (最近一天)
+        cond3 = g.iloc[-1]["成交筆數"] > 3000
 
         # 條件 4: 最近收盤價是否高於5天前和10天前收盤價
         cond4 = False
@@ -66,18 +66,21 @@ def analyze_stocks():
             cond5 = all(g["三大法人買賣超股數"].tail(3) > 0)
 
         #條件 6: K棒夠大
-        cond6 = g.iloc[-1]["Kbar"] > 0.01
+        cond6 = g.iloc[-1]["Kbar"] > 0.05
 
         #條件 7: 量轉大
         cond7 = False
         if len(g) >= 3:
             last_vol = g["VOL_MA5"].tail(3).values
-            cond7 = all(x < y for x, y in zip(last3[:-1], last3[1:]))
+            cond7 = all(x < y for x, y in zip(last_vol[:-1], last_vol[1:]))
         
         # 條件 8: 尚未起漲
         cond8 = False
         if len(g) >= 30:  
             cond8 =  g.iloc[-30]["收盤價"] * 1.1 > g.iloc[-1]["收盤價"]
+
+        #條件 9: 量夠大
+        cond6 = g.iloc[-1]["VOL_MA5"] > 1000000
 
         # 如果全部條件都成立
         if all([cond1, cond2, cond3, cond4, cond5, cond6, cond7, cond8]):

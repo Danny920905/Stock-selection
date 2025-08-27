@@ -12,7 +12,12 @@ finlab.login('A26ST19qVRhWtn0vmpDy/tGMaAh8HCcaRZZXrayvn24Y/sFJ9UNEMBRF5w/M49kb#f
 data.set_storage(data.FileStorage())
 
 # 預設 feather 存放路徑
-SAVE_DIR = r"C:\Users\chuny\finlab_db\stock_pick"
+if os.environ.get("GITHUB_ACTIONS") == "true":
+    # workflow 環境 (Linux runner)
+    SAVE_DIR = "./finlab_db/stock_pick"
+else:
+    # 本機環境
+    SAVE_DIR = r"C:\Users\chuny\finlab_db\stock_pick"
 
 # 定義要抓取的欄位
 COLUMNS_TO_FETCH = {

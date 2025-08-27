@@ -10,8 +10,15 @@ import pandas as pd
 from input_Finlab_0 import update_all_datasets
 
 # 輸出 / 快取 設定
-OUTPUT_DIR = r"C:\Users\chuny\OneDrive - 國立中山大學\桌面\元大\test\database"
-SAVE_DIR = r"C:\Users\chuny\finlab_db\stock_pick"  # feather 存放位置（與 input_Finlab_0 一致）
+if os.environ.get("GITHUB_ACTIONS") == "true":
+    # workflow 環境
+    OUTPUT_DIR = "./database"
+    SAVE_DIR = "./finlab_db/stock_pick"
+else:
+    # 本機環境
+    OUTPUT_DIR = r"C:\Users\chuny\OneDrive - 國立中山大學\桌面\元大\test\database"
+    SAVE_DIR = r"C:\Users\chuny\finlab_db\stock_pick"
+    
 CACHE_FILE_RAW = os.path.join(OUTPUT_DIR, "finlab_cache_raw.pkl")   # 原始合併資料快取（未計算技術指標）
 CACHE_FILE_FULL = os.path.join(OUTPUT_DIR, "finlab_cache_full.pkl") # 含技術指標的完整快取
 CACHE_VERSION = "v1"

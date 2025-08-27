@@ -1,9 +1,10 @@
 # finlab_output_2.py
 import pandas as pd
 import numpy as np
+from utils_0 import timing, FUNC_TIMINGS
 from Finlab_collect_data_1 import fetch_price_and_t86_from_feather
 
-
+@timing
 def analyze_stocks(df: pd.DataFrame) -> pd.DataFrame:
     """
     接收 Finlab_collect_data_1.fetch_price_and_t86_from_feather() 回傳的單一合併 DataFrame，

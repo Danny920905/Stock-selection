@@ -7,6 +7,7 @@ import pandas as pd
 
 # 匯入管理 feather 的模組（注意：這個模組內已經處理好何時需要向 FinLab 下載）
 # 請確保 input_Finlab_0.py 在同一資料夾，且其中有 update_all_datasets(...) 函式
+from utils_0 import timing, FUNC_TIMINGS
 from input_Finlab_0 import update_all_datasets
 
 # 輸出 / 快取 設定
@@ -26,6 +27,7 @@ CACHE_VERSION = "v1"
 # 可設定要保留幾年資料（合併 feather 時會用到）
 DEFAULT_YEARS = 5
 
+@timing
 def _safe_merge_all(dict_of_dfs: dict) -> pd.DataFrame:
     """
     將 update_all_datasets 回傳的 dict{name: df_long} 合併成 single dataframe。
@@ -63,6 +65,7 @@ def _safe_merge_all(dict_of_dfs: dict) -> pd.DataFrame:
         base = pd.merge(base, other[['日期','symbol'] + value_cols], on=['日期','symbol'], how='outer')
     return base
 
+@timing
 def compute_technical_indicators(df: pd.DataFrame, ma_days=(5,10,20,60,120,240)) -> pd.DataFrame:
     """
     針對已合併的長表（columns 包含 '日期','symbol','收盤價','開盤價','成交股數','最高價','最低價' 等）
@@ -131,6 +134,7 @@ def compute_technical_indicators(df: pd.DataFrame, ma_days=(5,10,20,60,120,240))
     df = df.reset_index(drop=True)
     return df
 
+@timing
 def fetch_price_and_t86_from_feather(save_dir: str = SAVE_DIR, years: int = DEFAULT_YEARS,
                                      auto_update: bool = False, force_update: bool = False,
                                      save_raw_cache: bool = True, save_full_cache: bool = True):

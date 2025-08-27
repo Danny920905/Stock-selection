@@ -4,6 +4,7 @@ import datetime
 import pandas as pd
 import finlab
 from finlab import data
+from utils_0 import timing, FUNC_TIMINGS
 
 # 登入（換成你自己的 API key）
 finlab.login('A26ST19qVRhWtn0vmpDy/tGMaAh8HCcaRZZXrayvn24Y/sFJ9UNEMBRF5w/M49kb#free')
@@ -33,6 +34,7 @@ COLUMNS_TO_FETCH = {
 
 
 # ---------- 工具函式 ----------
+@timing
 def _dataset_to_long_df(code: str, value_name: str) -> pd.DataFrame:
     """從 FinLab 取回資料並轉為 ['日期','symbol', value_name]"""
     raw = data.get(code)
@@ -83,7 +85,7 @@ def _dataset_to_long_df(code: str, value_name: str) -> pd.DataFrame:
     long_df['日期'] = pd.to_datetime(long_df['日期'])
     return long_df[['日期', 'symbol', value_name]]
 
-
+@timing
 def _read_feather_if_exists(path: str) -> pd.DataFrame | None:
     if os.path.exists(path):
         df = pd.read_feather(path)
@@ -92,12 +94,12 @@ def _read_feather_if_exists(path: str) -> pd.DataFrame | None:
         return df
     return None
 
-
+@timing
 def _save_feather_sorted(df: pd.DataFrame, path: str) -> None:
     df = df.sort_values(['symbol', '日期']).reset_index(drop=True)
     df.to_feather(path)
 
-
+@timing
 def _last_date_in_feather(path: str) -> datetime.date | None:
     df = _read_feather_if_exists(path)
     if df is None or df.empty:
@@ -106,6 +108,7 @@ def _last_date_in_feather(path: str) -> datetime.date | None:
 
 
 # ---------- API ----------
+@timing
 def init_feather_files(save_dir: str = SAVE_DIR, years: int | None = None):
     """初始化：全部抓取並存成 feather"""
     os.makedirs(save_dir, exist_ok=True)
@@ -119,7 +122,7 @@ def init_feather_files(save_dir: str = SAVE_DIR, years: int | None = None):
         _save_feather_sorted(df_long, path)
         print(f"✅ {name} 已建立 feather (筆數 {len(df_long)}, 最後日期 {df_long['日期'].max().date()})")
 
-
+@timing
 def update_single_dataset(name: str, code: str, save_dir: str = SAVE_DIR, years: int | None = None):
     """只更新單一 dataset（增量更新）"""
     os.makedirs(save_dir, exist_ok=True)
@@ -153,7 +156,7 @@ def update_single_dataset(name: str, code: str, save_dir: str = SAVE_DIR, years:
     _save_feather_sorted(df_merged, path)
     print(f"✅ {name} 已更新 (新增 {len(df_new)}, 總 {len(df_merged)}, 最後日期 {df_merged['日期'].max().date()})")
 
-
+@timing
 def check_and_update_feather(save_dir: str = SAVE_DIR, years: int | None = None, force_update: bool = False):
     """自動檢查並更新所有 dataset"""
     today = datetime.date.today()
@@ -186,7 +189,7 @@ def check_and_update_feather(save_dir: str = SAVE_DIR, years: int | None = None,
 
         update_single_dataset(name, code, save_dir, years)
 
-
+@timing
 def load_feather_files(save_dir: str = SAVE_DIR) -> dict:
     """讀取所有 feather 檔案"""
     all_data = {}
@@ -197,7 +200,7 @@ def load_feather_files(save_dir: str = SAVE_DIR) -> dict:
             all_data[name] = df
     return all_data
 
-
+@timing
 def update_all_datasets(save_dir: str = SAVE_DIR, years: int | None = None, auto_update: bool = True, force_update: bool = False) -> dict:
     """外部統一介面"""
     if auto_update or force_update:

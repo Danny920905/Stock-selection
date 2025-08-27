@@ -19,11 +19,15 @@ jobs:
 
       - name: Install dependencies
         run: |
-          pip install pandas requests
+          pip install pandas requests finlab python-docx openpyxl
 
-      - name: Run script
+      - name: Run output_2
         run: |
-          python output_2.py > result.txt
+          python Finlab_output_2.py > "twse爬蟲選股結果.txt"
+
+      - name: Run backtest
+        run: |
+          python Finlab_Backtest_3.py > "Finlab選股暨回測結果.txt"
 
       - name: Send email
         uses: dawidd6/action-send-mail@v3
@@ -34,9 +38,10 @@ jobs:
           password: ${{ secrets.EMAIL_PASS }}
           subject: "每日選股結果"
           body: |
-            以下是今日篩選的股票結果：
-
-            ${{ steps.run-script.outputs }}
+            以下是今日篩選與回測結果，詳細內容請見附件。
           to: danny920905@gmail.com
           from: "Stock Bot <${{ secrets.EMAIL_USER }}>"
-          attachments: result.txt
+          attachments: |
+            twse爬蟲選股結果.txt
+            Finlab選股暨回測結果.txt
+

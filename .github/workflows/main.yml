@@ -28,7 +28,7 @@ jobs:
         run: |
           mkdir -p database/output2
           mkdir -p finlab_db/output2
-          python Finlab_output_2.py > "twse爬蟲選股結果.txt"
+          python output_2.py > "twse爬蟲選股結果.txt"
 
       # -----------------------------
       # Step 2: Run backtest

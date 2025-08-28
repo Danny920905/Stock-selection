@@ -31,13 +31,14 @@ jobs:
           python output_2.py > "twse爬蟲選股結果.txt"
 
       # -----------------------------
-      # Step 2: Run backtest
+      # Step 2: Run backtest (continue on error)
       # -----------------------------
-      - name: Create directories
+      - name: Create directories for backtest
         run: |
           mkdir -p finlab_db/stock_pick
-      
+
       - name: Run backtest
+        continue-on-error: true
         run: |
           mkdir -p database/backtest
           mkdir -p finlab_db/backtest
@@ -58,6 +59,7 @@ jobs:
             以下是今日篩選與回測結果，詳細內容請見附件。
           to: danny920905@gmail.com
           from: "Stock Bot <${{ secrets.EMAIL_USER }}>"
+
           attachments: |
             twse爬蟲選股結果.txt
             Finlab選股暨回測結果.txt

@@ -17,6 +17,21 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Cache Finlab DB
+        uses: actions/cache@v3
+        with:
+          path: |
+            database
+            finlab_db
+          key: ${{ runner.os }}-finlabdb-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-finlabdb-
+
+      - name: Create cache dirs
+        run: |
+          mkdir -p database
+          mkdir -p finlab_db/stock_pick
+
       - name: Install dependencies
         run: |
           pip install pandas requests finlab python-docx openpyxl
@@ -27,7 +42,7 @@ jobs:
 
       - name: Run backtest
         run: |
-          Finlab_Backtest_3_github_version.py > "Finlab選股暨回測結果.txt"
+          python Finlab_Backtest_3_github_version.py > "Finlab選股暨回測結果.txt"
 
       - name: Send email
         uses: dawidd6/action-send-mail@v3
@@ -44,4 +59,3 @@ jobs:
           attachments: |
             twse爬蟲選股結果.txt
             Finlab選股暨回測結果.txt
-

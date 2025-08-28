@@ -27,7 +27,7 @@ jobs:
 
       - name: Run backtest
         run: |
-          python Finlab_Backtest_3.py > "Finlab選股暨回測結果.txt"
+          Finlab_Backtest_3_github_version.py > "Finlab選股暨回測結果.txt"
 
       - name: Send email
         uses: dawidd6/action-send-mail@v3

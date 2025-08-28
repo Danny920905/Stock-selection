@@ -10,6 +10,16 @@ def analyze_stocks(df: pd.DataFrame) -> pd.DataFrame:
     接收 Finlab_collect_data_1.fetch_price_and_t86_from_feather() 回傳的單一合併 DataFrame，
     依條件挑出股票並回傳 signal DataFrame（symbol, signal）。
     """
+    if df is None or df.empty:
+        print("⚠️ 輸入的 DataFrame 為空，無法分析。")
+        return pd.DataFrame(columns=["symbol", "signal"])
+
+    # 確認必要欄位
+    required_cols = {"symbol", "日期", "收盤價", "開盤價", "成交股數"}
+    missing = required_cols - set(df.columns)
+    if missing:
+        print(f"⚠️ 缺少必要欄位: {missing}，輸入 df.columns = {list(df.columns)}")
+        return pd.DataFrame(columns=["symbol", "signal"])
 
     # 基本欄位與排序
     if "日期" in df.columns:

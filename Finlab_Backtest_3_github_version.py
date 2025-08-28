@@ -232,6 +232,14 @@ def stock_specific_backtest(df, today=None, n_periods=10, step_months=3):
 if __name__ == "__main__":
     df = fetch_price_and_t86_from_feather(auto_update=True, force_update=True)   ###本機跑要改False
 
+    # 確保欄位名稱一致
+    if "symbol" not in df.columns:
+        if "證券代號" in df.columns:
+            df = df.rename(columns={"證券代號": "symbol"})
+        else:
+            print("⚠️ df 沒有 'symbol' 或 '證券代號' 欄位，無法回測")
+            exit(1)
+
     # 整體回測
     backtest_results, results_geo = backtest(df, n_periods=10, step_months=3, extra_symbols=["0050","006208"])
 

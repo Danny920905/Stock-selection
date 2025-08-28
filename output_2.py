@@ -2,7 +2,18 @@ import pandas as pd
 from collect_data_1 import fetch_price_and_t86_last_30_days   # 換成你的第一個檔案的檔名
 
 def analyze_stocks():
+    
     df = fetch_price_and_t86_last_30_days()
+
+    if "證券代號" not in df.columns:
+        if "symbol" in df.columns:
+            df = df.rename(columns={"symbol": "證券代號"})
+        else:
+            print("⚠️ df 沒有 '證券代號' 或 'symbol' 欄位，無法排序")
+            exit(1)
+    if "日期" not in df.columns:
+        print("⚠️ df 沒有 '日期' 欄位，無法排序")
+        exit(1)
 
     # -----------------------------
     # 將所有三大法人相關欄位轉成數值

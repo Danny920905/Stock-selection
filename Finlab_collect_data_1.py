@@ -130,7 +130,7 @@ def compute_technical_indicators(df: pd.DataFrame, ma_days=(5,10,20,60,120,240))
 
     # 避免 group 太多時 memory 爆掉：使用 groupby.apply（已排序）
     df = df.sort_values(['symbol','日期'])
-    df = df.groupby('symbol', group_keys=False).apply(_apply)
+    df = df.groupby('symbol', group_keys=False).apply(_apply, include_groups=False)
     df = df.reset_index(drop=True)
     return df
 

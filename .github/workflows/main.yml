@@ -33,6 +33,10 @@ jobs:
       # -----------------------------
       # Step 2: Run backtest
       # -----------------------------
+      - name: Create directories
+        run: |
+          mkdir -p finlab_db/stock_pick
+      
       - name: Run backtest
         run: |
           mkdir -p database/backtest

@@ -32,37 +32,45 @@ def _safe_merge_all(dict_of_dfs: dict) -> pd.DataFrame:
     """
     將 update_all_datasets 回傳的 dict{name: df_long} 合併成 single dataframe。
     每個 df_long 應該包含 ['日期','symbol', <value>]。
-    若某些 dataset 欄位不存在，會略過。
+    若某些 dataset 欄位不存在，會略過，並在 console 印出提示。
     """
     dfs = []
+    print("=== Debug datasets ===")
     for name, df in dict_of_dfs.items():
-        if df is None or df.empty:
+        if df is None:
+            print(f"{name}: None (skip)")
             continue
-        # 確保欄位名稱一致
-        cols = list(df.columns)
-        # 期待欄位含 '日期' 與 'symbol'
-        if '日期' not in cols or 'symbol' not in cols:
-            # 嘗試找可能的對應欄位
-            df = df.rename(columns={c: '日期' if c.lower() in ('date','level_0') else c for c in df.columns})
-            df = df.rename(columns={c: 'symbol' if c.lower() in ('level_1','symbol','ticker','stock_id') else c for c in df.columns})
-        # 最後確認
+        if df.empty:
+            print(f"{name}: Empty (skip)")
+            continue
+
+        # 嘗試自動 rename 欄位
+        df = df.rename(columns={c: '日期' if c.lower() in ('date', 'level_0') else c for c in df.columns})
+        df = df.rename(columns={c: 'symbol' if c.lower() in ('level_1', 'symbol', 'ticker', 'stock_id') else c for c in df.columns})
+
+        # 最後檢查必要欄位
         if '日期' not in df.columns or 'symbol' not in df.columns:
-            # 無法處理則跳過這個 dataset（但理論上 input_Finlab_0 已經做好轉換）
+            print(f"⚠️ {name}: 缺少必要欄位，跳過。欄位 = {df.columns.tolist()}")
             continue
+
+        print(f"{name}: OK, 欄位 = {df.columns.tolist()[:10]} ...")
         dfs.append(df)
 
     if not dfs:
-        return pd.DataFrame(columns=['日期','symbol'])
+        raise ValueError("❌ 沒有任何有效的 dataset，無法建立合併結果。")
 
     # 以第一個 dataframe 為 base，逐一以 outer merge 合併
     base = dfs[0].copy()
     for other in dfs[1:]:
-        # 找數值欄（除去 '日期' 和 'symbol'）
-        value_cols = [c for c in other.columns if c not in ('日期','symbol')]
-        # 若其它資料集只有 '日期' 與 'symbol'，則跳過
+        value_cols = [c for c in other.columns if c not in ('日期', 'symbol')]
         if not value_cols:
             continue
-        base = pd.merge(base, other[['日期','symbol'] + value_cols], on=['日期','symbol'], how='outer')
+        base = pd.merge(base, other[['日期', 'symbol'] + value_cols], on=['日期', 'symbol'], how='outer')
+
+    # 最終檢查
+    if 'symbol' not in base.columns:
+        raise ValueError("❌ 合併後的 DataFrame 缺少 'symbol' 欄位，請檢查 input_Finlab_0 的輸出格式")
+
     return base
 
 @timing
@@ -130,7 +138,7 @@ def compute_technical_indicators(df: pd.DataFrame, ma_days=(5,10,20,60,120,240))
 
     # 避免 group 太多時 memory 爆掉：使用 groupby.apply（已排序）
     df = df.sort_values(['symbol','日期'])
-    df = df.groupby('symbol', group_keys=False).apply(_apply, include_groups=False)
+    df = df.groupby('symbol', group_keys=False).apply(_apply)
     df = df.reset_index(drop=True)
     return df
 

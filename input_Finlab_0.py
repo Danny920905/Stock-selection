@@ -82,8 +82,10 @@ def _dataset_to_long_df(code: str, value_name: str) -> pd.DataFrame:
 
     # 統一格式
     long_df = stacked.rename(columns={date_col: '日期', symbol_col: 'symbol', value_col: value_name})
-    long_df['日期'] = pd.to_datetime(long_df['日期'])
-    return long_df[['日期', 'symbol', value_name]]
+    if 'symbol' not in long_df.columns and '證券代號' in long_df.columns:
+        long_df = long_df.rename(columns={'證券代號': 'symbol'})
+
+
 
 @timing
 def _read_feather_if_exists(path: str) -> pd.DataFrame | None:
@@ -215,7 +217,11 @@ if __name__ == "__main__":
     YEARS = 5
     print("🔍 檢查 feather 狀態並更新...")
     check_and_update_feather(save_dir=SAVE_DIR, years=YEARS, force_update=False)
+
     print("\n📚 feather 狀態：")
     data_dict = load_feather_files(SAVE_DIR)
     for k, v in data_dict.items():
         print(f" - {k}: {len(v)} 筆, 最後日期 {v['日期'].max().date() if not v.empty else 'N/A'}")
+        print(f"   欄位: {list(v.columns)}")
+        print(v.head(3))   # <<< 加這行，輸出前三行方便檢查
+        print()
